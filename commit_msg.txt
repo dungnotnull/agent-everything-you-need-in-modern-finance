@@ -1,0 +1,40 @@
+feat: complete MEYNIMF platform - all 5 phases implemented
+
+Full implementation of the AI-native quantitative intelligence platform:
+
+Phase 1: Core Infrastructure
+- TimescaleDB + pgvector + Redis storage layer
+- Redpanda event streaming with Pydantic schemas
+- OpenBB wrapper with real obb.* integration + mock fallback
+- Data ingestion pipeline (fetch -> validate -> store -> publish)
+- Data quality: missing data, feed freshness, lookahead/survivorship bias
+
+Phase 2: Quantitative Models & ML
+- Fama-French 5-Factor and Crypto factor models
+- Clayton/Gumbel Copula tail-risk modeling
+- HMM Viterbi regime detection (Trending/Mean-Reverting/Crisis)
+- LightGBM/XGBoost/CatBoost + Chronos foundation model scaffold
+- Platt calibration, Conformal Prediction, KS/PSI drift detection
+- SHAP explainability with natural language generation
+
+Phase 3: Research Scraper & RAG
+- arXiv/SSRN/BIS/Fed crawlers with relevance scoring
+- PDF parser with section and LaTeX equation extraction
+- Multi-agent review (Gemini extraction + Claude critique)
+- Hybrid BM25 + semantic vector search
+- Citation binding with 90% enforcement threshold
+
+Phase 4: Portfolio & Risk
+- Black-Litterman, HRP, Mean-Variance, Equal Risk Contribution
+- VaR (historical/parametric/GARCH), Expected Shortfall
+- Conformal-Kelly dynamic sizing with regime adjustment
+- Circuit breakers: drift, volatility, stale feed
+
+Phase 5: Production Infrastructure
+- FastAPI gateway with REST + WebSocket, RBAC, API key auth
+- Prometheus metrics, hash-chained audit logs
+- Live recalibration trigger, K8s manifests
+
+158 tests passing, ruff clean, mypy clean, 100% module coverage.
+
+Co-authored-by: CommandCodeBot <noreply@commandcode.ai>

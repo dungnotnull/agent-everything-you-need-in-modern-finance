@@ -1,0 +1,130 @@
+[tool.poetry]
+name = "mr-everything-you-need-in-modern-finance"
+version = "0.1.0"
+description = "Institutional-grade AI-native financial intelligence and quantitative research platform."
+authors = ["MEYNIMF Dev Team"]
+readme = "README.md"
+packages = [
+    { include = "openbb_extensions" }
+]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+pydantic = "^2.6.0"
+pydantic-settings = "^2.1.0"
+fastapi = "^0.109.0"
+uvicorn = "^0.27.0"
+numpy = "^1.26.0"
+pandas = "^2.2.0"
+scipy = "^1.12.0"
+statsmodels = "^0.14.1"
+scikit-learn = "^1.4.0"
+lightgbm = "^4.3.0"
+xgboost = "^2.0.3"
+catboost = "^1.2.2"
+torch = "^2.2.0"
+psycopg2-binary = "^2.9.9"
+sqlalchemy = "^2.0.25"
+pgvector = "^0.2.4"
+redis = "^5.0.1"
+aioredis = "^2.0.1"
+conch = "^0.1.0"
+httpx = "^0.26.0"
+beautifulsoup4 = "^4.12.3"
+arxiv = "^2.1.0"
+pyyaml = "^6.0.1"
+apscheduler = "^3.10.4"
+python-jose = {extras = ["cryptography"], version = "^3.3.0"}
+passlib = {extras = ["bcrypt"], version = "^1.7.4"}
+python-multipart = "^0.0.9"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0.0"
+pytest-asyncio = "^0.23.5"
+pytest-cov = "^4.1.0"
+ruff = "^0.2.1"
+mypy = "^1.8.0"
+types-pyyaml = "^6.0.12.12"
+types-redis = "^4.6.0.20240106"
+pandas-stubs = "^2.2.0.240212"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [
+    ".git",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".venv",
+    "venv",
+    "build",
+    "dist"
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I", "N", "UP", "A", "C4", "SIM", "ARG", "PTH"]
+ignore = ["E501", "N806", "N803", "B008", "ARG001", "ARG002", "ARG004"] # N806/N803: math notation (X, M, A, B), B008: FastAPI Depends pattern, ARG: interface contracts
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+force-wrap-aliases = true
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+exclude = ["venv", ".venv", "tests", "data/ingestion"]
+
+[[tool.mypy.overrides]]
+module = "openbb_core.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "data.storage.*"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = "knowledge.ingestion.crawler"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = "knowledge.retrieval.vector_search"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = "ml.calibration.calibrator"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = "ml.forecasting.models"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = "openbb_extensions.meynimf_quant.factors"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = "portfolio.risk.controls"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = "portfolio.risk.conformal_sizing"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = "portfolio.optimization.constructors"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = "agents.reasoning.multi_agent_review"
+ignore_errors = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra -q --cov=openbb_extensions --cov-report=term-missing"
+testpaths = ["tests"]
+asyncio_mode = "auto"

@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  # TimescaleDB + pgvector
+  timescaledb:
+    image: timescale/timescaledb-ha:pg15-ts2.11-latest
+    container_name: meynimf-timescaledb
+    environment:
+      - POSTGRES_DB=meynimf_db
+      - POSTGRES_USER=meynimf_user
+      - POSTGRES_PASSWORD=meynimf_secure_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - timescaledb_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meynimf_user -d meynimf_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis for caching and task scheduling
+  redis:
+    image: redis:7.2-alpine
+    container_name: meynimf-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Redpanda - Kafka compatible event broker
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v23.3.4
+    container_name: meynimf-redpanda
+    command:
+      - redpanda start
+      - --smp 1
+      - --overprovisioned
+      - --kafka-addr PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
+      - --advertise-kafka-addr PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9092
+      - --pandaproxy-addr 0.0.0.0:28082
+      - --advertise-pandaproxy-addr PLAINTEXT://redpanda:28082
+    ports:
+      - "9092:9092"
+      - "28082:28082"
+    volumes:
+      - redpanda_data:/var/lib/redpanda
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster info"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redpanda Console for monitoring queues
+  redpanda-console:
+    image: docker.redpanda.com/redpandadata/console:v2.4.3
+    container_name: meynimf-redpanda-console
+    entrypoint: /bin/sh
+    command: -c "echo \"kafka:\" > /tmp/config.yml && echo \"  brokers:\" >> /tmp/config.yml && echo \"    - redpanda:29092\" >> /tmp/config.yml && /app/console --config.filepath=/tmp/config.yml"
+    ports:
+      - "8080:8080"
+    depends_on:
+      redpanda:
+        condition: service_healthy
+
+volumes:
+  timescaledb_data:
+    driver: local
+  redis_data:
+    driver: local
+  redpanda_data:
+    driver: local
